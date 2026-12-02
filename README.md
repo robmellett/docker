@@ -59,12 +59,13 @@ docker run --rm \
 
 ## PHP CLI
 
-A lightweight `php:8.5-cli` image bundled with Composer, intended for running `php` and `composer` commands against a project directory without installing PHP on the host.
+A lightweight `php:8.5-cli` image bundled with Composer, the Laravel installer and Node, intended for running `php`, `composer` and `laravel new` against a project directory without installing PHP or Node on the host.
 
 - **No host PHP install.** No Homebrew/apt PHP, no `php.ini` tweaking, no PECL extensions to compile. Uninstall by deleting the image.
 - **Per-project PHP versions.** Swap `robmellett/php-85-cli` for a different tag per project — no `phpenv`/`asdf` juggling.
 - **Reproducible across machines.** The image is identical on your laptop, a colleague's machine, and CI. "Works on my machine" stops being a PHP-version problem.
 - **Composer included.** No separate Composer install or signature-verification ritual on every host.
+- **`laravel new` included.** The Laravel installer plus Node 24 (npm, pnpm, bun and yarn) can scaffold an app and build a starter kit's frontend, e.g. `laravel new example-app --react`.
 - **Cheap and disposable.** `--rm` means each invocation is ephemeral — nothing leaks onto the host.
 - **Matches CI.** The same image you run locally is what runs in GitHub Actions, so local passes mean CI passes (for PHP-version reasons, at least).
 
@@ -101,11 +102,14 @@ phpcli() {
 
 alias php='phpcli php'
 alias composer='phpcli composer'
+alias laravel='phpcli laravel'
 alias phpunit='phpcli php vendor/bin/phpunit'
 alias pest='phpcli php vendor/bin/pest'
 ```
 
-Reload your shell (`source ~/.zshrc`) and then `php -v`, `composer install`, `phpunit`, etc. all run inside the container against the current working directory. Matching the container user to your host UID/GID keeps file ownership correct and avoids Git's "dubious ownership" warnings.
+Reload your shell (`source ~/.zshrc`) and then `php -v`, `composer install`, `phpunit`, `laravel new example-app`, etc. all run inside the container against the current working directory. Matching the container user to your host UID/GID keeps file ownership correct and avoids Git's "dubious ownership" warnings.
+
+`laravel new` also needs a writable home directory for npm and git. With `--user` set to a UID the image doesn't know, `$HOME` falls back to `/`, which isn't writable. Add `--tmpfs "$HOME:exec,uid=$(id -u),gid=$(id -g)" -e HOME="$HOME"` to the function for a throwaway home owned by you. For `--git`, also mount your git config read-only, e.g. `-v ~/.config/git/config:/etc/phpcli/gitconfig:ro -e GIT_CONFIG_GLOBAL=/etc/phpcli/gitconfig`.
 
 ## PHP CI
 
