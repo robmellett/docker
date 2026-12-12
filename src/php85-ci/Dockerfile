@@ -1,4 +1,4 @@
-FROM php:8.5-cli-alpine@sha256:e899a75c775804e5466dbd9c96b31f8b6c6ae2ddb053a8466223a0c32992ff8e
+FROM php:8.5-cli-alpine@sha256:4ed2b01b67270546ce31cb7db717cc2c9e838d3119f7720a7d38d68758bab86b
 
 LABEL maintainer="Rob Mellett"
 LABEL org.opencontainers.image.title="php-85-ci"
